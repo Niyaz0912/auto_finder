@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Подбор авто — Магнитогорск +100 км</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f4f6f9;
+            color: #1f2937;
+            margin: 0;
+            padding: 24px 16px;
+        }
+        .container { max-width: 1020px; margin: 0 auto; }
+        .header {
+            display: flex; flex-wrap: wrap; justify-content: space-between;
+            align-items: center; gap: 16px; margin-bottom: 24px;
+        }
+        .header h1 { margin: 0; font-size: 1.4rem; }
+        .subtitle { color: #6b7280; font-size: 0.9rem; margin-top: 4px; }
+        .btn {
+            display: inline-block; padding: 8px 14px; border-radius: 8px;
+            font-size: 0.88rem; font-weight: 500; text-decoration: none;
+            cursor: pointer; border: 1px solid #d1d5db; background: #fff; color: #1f2937;
+            transition: all 0.15s;
+        }
+        .btn:hover { background: #f3f4f6; }
+        .btn-dark { background: #111827; color: #fff; border-color: #111827; padding: 10px 18px; }
+        .btn-dark:hover { background: #374151; }
+        .btn-dark:disabled { opacity: 0.6; cursor: wait; }
+        .btn-fav-active { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+        .btn-danger { color: #dc2626; border-color: #fca5a5; }
+        .alert {
+            background: #dcfce7; border: 1px solid #86efac; color: #166534;
+            padding: 12px 16px; border-radius: 10px; margin-bottom: 18px;
+        }
+        .tabs { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+        .tab-group { display: flex; gap: 8px; flex-wrap: wrap; }
+        .tab { padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 0.9rem; background: #fff; color: #374151; border: 1px solid #e5e7eb; }
+        .tab.active { background: #111827; color: #fff; border-color: #111827; }
+        .car-list { display: flex; flex-direction: column; gap: 16px; }
+        .car-card {
+            background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+            padding: 16px; display: grid; grid-template-columns: 230px 1fr 210px;
+            gap: 18px; align-items: start;
+        }
+        @media (max-width: 768px) { .car-card { grid-template-columns: 1fr; } }
+        .car-img { width: 100%; height: 165px; object-fit: cover; border-radius: 8px; background: #e5e7eb; display: flex; align-items: center; justify-content: center; color: #6b7280; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: #fff; }
+        .badge-avito { background: #2563eb; }
+        .badge-drom { background: #dc2626; }
+        .badge-sold { background: #6b7280; }
+        .badge-drop { background: #16a34a; }
+        .car-title { font-size: 1.1rem; font-weight: 700; margin: 6px 0; display: block; color: #111827; text-decoration: none; }
+        .car-title:hover { text-decoration: underline; }
+        .price-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+        .price { font-size: 1.25rem; font-weight: 700; }
+        .old-price { text-decoration: line-through; color: #9ca3af; font-size: 0.95rem; }
+        .mileage { color: #4b5563; font-size: 0.9rem; }
+        .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+        .tag { background: #f3f4f6; padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; color: #374151; }
+        .desc { color: #6b7280; font-size: 0.85rem; line-height: 1.4; margin: 0; }
+        .actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+        .score { text-align: center; padding: 7px; border-radius: 8px; font-weight: 700; font-size: 0.95rem; background: #f3f4f6; }
+        .score-high { background: #dcfce7; color: #166534; }
+        .score-mid { background: #fef9c3; color: #854d0e; }
+        .btn-row { display: flex; gap: 6px; }
+        .btn-row > * { flex: 1; text-align: center; }
+        .empty { text-align: center; background: #fff; padding: 48px 20px; border-radius: 12px; border: 1px solid #e5e7eb; color: #6b7280; }
+        .sold-card { opacity: 0.65; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>Подбор авто: Гранта / Логан (2016+)</h1>
+            <div class="subtitle">Магнитогорск +100 км • Механика • 300 000 – 600 000 ₽</div>
+        </div>
+        <form action="{% url 'scan_now' %}" method="post" onsubmit="showLoader()">
+            {% csrf_token %}
+            <button type="submit" id="scanBtn" class="btn btn-dark">🔄 Обновить базу (Авито + Дром)</button>
+        </form>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+        <div class="tabs">
+            <div class="tab-group">
+                <a class="tab {% if tab == 'all' %}active{% endif %}" href="/?tab=all">Все достойные</a>
+                <a class="tab {% if tab == 'favorites' %}active{% endif %}" href="/?tab=favorites">⭐ Избранное ({{ fav_count }})</a>
+                <a class="tab {% if tab == 'dropped' %}active{% endif %}" href="/?tab=dropped">📉 Снизили цену ({{ dropped_count }})</a>
+            </div>
+
+            {% if tab == 'favorites' and fav_count > 0 %}
+            <div class="tab-group">
+                <button type="button" class="btn btn-dark" onclick="copyFavoritesList(this)">📤 Поделиться подборкой</button>
+                {% if sold_fav_count > 0 %}
+                <form action="{% url 'clear_sold_favorites' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">🗑 Удалить проданные ({{ sold_fav_count }})</button>
+                </form>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+        
+        {% if tab == 'favorites' and cars %}
+        <textarea id="favoritesExportText" style="position:absolute; left:-9999px;">{% for car in cars %}{% if not car.is_sold %}{{ forloop.counter }}. {{ car.title }} — {{ car.price }} ₽{% if car.mileage %} ({{ car.mileage }} км){% endif %}
+        {{ car.url }}
+        
+        {% endif %}{% endfor %}</textarea>
+        {% endif %}
+    
+
+    </div>
+
+
+    {% if cars %}
+        <div class="car-list">
+            {% for car in cars %}
+                <div class="car-card {% if car.is_sold %}sold-card{% endif %}">
+                    <div>
+                        {% if car.image_url %}
+                            <img src="{{ car.image_url }}" alt="{{ car.title }}" class="car-img">
+                        {% else %}
+                            <div class="car-img">Без фото</div>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <div>
+                            <span class="badge {% if car.source == 'avito' %}badge-avito{% else %}badge-drom{% endif %}">
+                                {{ car.get_source_display }}
+                            </span>
+                            <span class="subtitle">{{ car.city }}</span>
+                            {% if car.is_sold %}
+                                <span class="badge badge-sold">❌ Продано / Снято</span>
+                            {% endif %}
+                        </div>
+
+                        <a href="{{ car.url }}" target="_blank" class="car-title">{{ car.title }}</a>
+
+                        <div class="price-row">
+                            <span class="price">{{ car.price|floatformat:0 }} ₽</span>
+                            {% if car.price_diff > 0 %}
+                                <span class="old-price">{{ car.old_price|floatformat:0 }} ₽</span>
+                                <span class="badge badge-drop">📉 -{{ car.price_diff|floatformat:0 }} ₽</span>
+                            {% endif %}
+                            {% if car.mileage %}
+                                <span class="mileage">• {{ car.mileage }} км</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="tags">
+                            {% for tag in car.tags %}
+                                <span class="tag">{{ tag }}</span>
+                            {% endfor %}
+                        </div>
+
+                        <p class="desc">{{ car.description|truncatechars:180 }}</p>
+                    </div>
+
+                    <div class="actions">
+                        <div class="score {% if car.score >= 7.5 %}score-high{% elif car.score >= 5.5 %}score-mid{% endif %}">
+                            Оценка: {{ car.score }} / 10
+                        </div>
+
+                        <div class="btn-row">
+                            <button type="button" class="btn" onclick="copyText('{{ car.url }}', this)">📋 Ссылка</button>
+                            <button type="button" class="btn" onclick="copyQuestion(this)">💬 Запрос VIN</button>
+                        </div>
+
+                        <div class="btn-row">
+                            <a href="https://xn--90adear.xn--p1ai" target="_blank" class="btn"
+                               {% if car.vin %}onclick="navigator.clipboard.writeText('{{ car.vin }}')"{% endif %}>ГИБДД</a>
+                            <a href="https://reestr-zalogov.ru" target="_blank" class="btn"
+                               {% if car.vin %}onclick="navigator.clipboard.writeText('{{ car.vin }}')"{% endif %}>Залоги</a>
+                        </div>
+
+                        <div class="btn-row">
+                            <a href="{% url 'toggle_favorite' car.id %}" class="btn {% if car.is_favorite %}btn-fav-active{% endif %}">
+                                {% if car.is_favorite %}★ В избранном{% else %}☆ В избранное{% endif %}
+                            </a>
+                            <a href="{% url 'hide_car' car.id %}" class="btn" title="Скрыть как хлам">✕</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty">
+            <p><strong>Пока нет объявлений в этом разделе.</strong></p>
+            <p>Нажми кнопку «Обновить базу» вверху, чтобы собрать свежие машины с Авито и Дрома.</p>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    function showLoader() {
+        const btn = document.getElementById('scanBtn');
+        btn.disabled = true;
+        btn.innerText = '⏳ Идёт сбор (откроется браузер)...';
+    }
+    function copyText(text, btn) {
+        navigator.clipboard.writeText(text);
+        const orig = btn.innerText;
+        btn.innerText = '✅ Скопировано';
+        setTimeout(() => btn.innerText = orig, 1500);
+    }
+    function copyQuestion(btn) {
+        copyText("Здравствуйте! Машину смотрим для себя. Подскажите, пожалуйста, вы собственник? Пришлите VIN или фото СТС для проверки по базам.", btn);
+    }
+    function copyFavoritesList(btn) {
+        const text = document.getElementById('favoritesExportText').value.trim();
+        if (!text) {
+            alert('В избранном нет непроданных машин');
+            return;
+        }
+        navigator.clipboard.writeText(text);
+        const orig = btn.innerText;
+        btn.innerText = '✅ Список скопирован!';
+        setTimeout(() => btn.innerText = orig, 2000);
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+2026/12/18-21:41:17.297 eac Creating DB C:\projects\auto_finder\browser_profile\Default\IndexedDB\https_www.avito.ru_0.indexeddb.leveldb since it was missing.
+2026/12/18-21:41:17.330 eac Delete type=3 #1
+2026/12/18-21:41:17.426 32ec Level-0 table #5: started
+2026/12/18-21:41:17.451 32ec Level-0 table #5: 661 bytes OK
+2026/12/18-21:41:17.454 32ec Delete type=0 #3
+2026/12/18-21:41:17.454 5850 Manual compaction at level-0 from '\x00\x01\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\x02\x00\x00\x00' @ 0 : 0; will stop at (end)

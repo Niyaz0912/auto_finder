@@ -1,0 +1,5 @@
+2026/12/18-21:41:13.740 3f74 Creating DB C:\projects\auto_finder\browser_profile\Default\Local Storage\leveldb since it was missing.
+2026/12/18-21:41:13.783 3f74 Delete type=3 #1
+2026/12/18-21:42:01.317 1094 Level-0 table #5: started
+2026/12/18-21:42:01.331 1094 Level-0 table #5: 65279 bytes OK
+2026/12/18-21:42:01.337 1094 Delete type=0 #3
